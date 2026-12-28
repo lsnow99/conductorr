@@ -22,7 +22,8 @@ RUN cp $(go env GOROOT)/misc/wasm/wasm_exec.js .
 FROM node:lts-alpine AS vue-build-env
 RUN apk add --no-cache git
 WORKDIR /build
-RUN npm install -g pnpm
+# Keep pnpm aligned with lockfile v9 and avoid pnpm 10+ install-script approval failures.
+RUN npm install -g pnpm@9.15.9
 # Build the shared library
 COPY ./shared ./shared
 RUN cd shared && pnpm install
