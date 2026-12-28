@@ -61,7 +61,7 @@ func NewQBittorrent(username, password, baseUrl string) (*QBittorrent, error) {
 
 	resp.Body.Close()
 
-	if resp.StatusCode != 200 {
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		return nil, fmt.Errorf("bad status code %d %s", resp.StatusCode, loginUrl.String())
 	}
 
@@ -204,7 +204,7 @@ func (q *QBittorrent) AddRelease(release Release) (string, error) {
 
 	resp.Body.Close()
 
-	if resp.StatusCode != 200 {
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		return "", fmt.Errorf("non 200 status code %d", resp.StatusCode)
 	}
 
@@ -226,7 +226,7 @@ func (q *QBittorrent) DeleteDownload(identifier string) error {
 	}
 	resp.Body.Close()
 
-	if resp.StatusCode != 200 {
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		return fmt.Errorf("qbittorrent could not delete download with id %s", identifier)
 	}
 	return nil
