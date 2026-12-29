@@ -1,4 +1,4 @@
-import { computed, Ref, ref, WritableComputedRef } from "vue";
+import { computed, Ref, ref } from "vue";
 import { ConfigurableService, EditServiceMode } from "@/types/api/service";
 
 export default function <T extends ConfigurableService>(
@@ -33,18 +33,18 @@ export default function <T extends ConfigurableService>(
     openEditServiceModal($event);
   };
 
-  const onSubmit = async(service: ConfigurableService) => {
+  const onSubmit = async (service: ConfigurableService) => {
+    if (!mode.value) return;
+    const save = mode.value === "new" ? newServiceCallback : editServiceCallback;
     try {
-        if (mode.value === "new") {
-          await newServiceCallback(service as T);
-          console.log('done')
-          mode.value = ""
-        } else if (mode.value === "edit") {
-          await editServiceCallback(service as T);
-          mode.value = ""
-        }
+      await save(service as T);
     } catch {
+      return;
+    }
 
+    // The user may have opened another form while the save was pending.
+    if (editingService.value === service) {
+      closeModal();
     }
   };
 
