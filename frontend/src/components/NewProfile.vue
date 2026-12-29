@@ -75,6 +75,7 @@ const submit = async() => {
       variant: "success",
       closable: false,
     });
+    name.value = ""
     emit("submitted")
   } finally {
     loading.value = false
